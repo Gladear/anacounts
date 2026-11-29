@@ -63,7 +63,7 @@ defmodule App.MixProject do
   defp deps do
     [
       ## Authentication
-      {:bcrypt_elixir, "~> 3.1"},
+      {:bcrypt_elixir, "~> 4.0"},
 
       ## Business
       {:decimal, "~> 3.1"},
