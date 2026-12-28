@@ -4,7 +4,7 @@
     "lint": "prettier --check ."
   },
   "dependencies": {
-    "@floating-ui/dom": "^1.8.0"
+    "@floating-ui/dom": "^1.8.1"
   },
   "devDependencies": {
     "prettier": "^3.10.3"
