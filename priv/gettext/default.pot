@@ -95,6 +95,10 @@ msgid "Close book"
 msgstr ""
 
 #, elixir-autogen, elixir-format
+msgid "Closed books (%{count})"
+msgstr ""
+
+#, elixir-autogen, elixir-format
 msgid "Configuration"
 msgstr ""
 

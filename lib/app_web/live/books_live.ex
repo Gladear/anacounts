@@ -7,6 +7,7 @@ defmodule AppWeb.BooksLive do
   use AppWeb, :live_view
 
   alias App.Books
+  alias App.Books.Book
 
   @impl Phoenix.LiveView
   def render(assigns) do
@@ -29,29 +30,58 @@ defmodule AppWeb.BooksLive do
           </.tile>
         </.link>
 
-        <div id="books" phx-update="stream">
-          <.link :for={{dom_id, book} <- @streams.books} id={dom_id} navigate={~p"/books/#{book.id}"}>
-            <.tile class="mt-4">
-              <span class="label grow leading-none line-clamp-2">{book.name}</span>
-              <.button kind={:ghost}>
-                Open <.icon name={:chevron_right} />
-              </.button>
-            </.tile>
-          </.link>
+        <div id="books">
+          <.book_tile :for={book <- @open_books} book={book} />
         </div>
+
+        <%!-- `open` is only set by the browser, keep it when LiveView patches the page --%>
+        <details
+          :if={@closed_books != []}
+          id="closed-books"
+          class="group mt-8"
+          phx-mounted={JS.ignore_attributes("open")}
+        >
+          <summary class="flex items-center gap-2 cursor-pointer">
+            <.icon name={:chevron_down} class="transition-transform group-open:rotate-180" />
+            <span class="label">
+              {gettext("Closed books (%{count})", count: length(@closed_books))}
+            </span>
+          </summary>
+          <.book_tile :for={book <- @closed_books} book={book} />
+        </details>
       </main>
     </div>
     """
   end
 
+  attr :book, Book, required: true
+
+  defp book_tile(assigns) do
+    ~H"""
+    <.link id={"books-#{@book.id}"} navigate={~p"/books/#{@book.id}"}>
+      <.tile class="mt-4">
+        <span class="label grow leading-none line-clamp-2">{@book.name}</span>
+        <.button kind={:ghost}>
+          Open <.icon name={:chevron_right} />
+        </.button>
+      </.tile>
+    </.link>
+    """
+  end
+
   @impl Phoenix.LiveView
   def mount(_params, _session, socket) do
-    books = Books.list_books_of_user(socket.assigns.current_user)
+    {closed_books, open_books} =
+      socket.assigns.current_user
+      |> Books.list_books_of_user()
+      |> Enum.split_with(&Books.closed?/1)
 
     socket =
-      socket
-      |> assign(:page_title, gettext("My books"))
-      |> stream(:books, books)
+      assign(socket,
+        page_title: gettext("My books"),
+        open_books: open_books,
+        closed_books: closed_books
+      )
 
     {:ok, socket}
   end

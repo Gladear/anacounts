@@ -30,4 +30,29 @@ defmodule AppWeb.BooksLiveTest do
 
     assert html =~ book.name
   end
+
+  test "lists closed books in a separate section", %{conn: conn, user: user} do
+    open_book = book_fixture(name: "Open book")
+    _member = book_member_fixture(open_book, user_id: user.id)
+    closed_book = book_fixture(name: "Closed book", closed_at: ~N[2020-01-01 00:00:00])
+    _member = book_member_fixture(closed_book, user_id: user.id)
+
+    {:ok, index_live, _html} = live(conn, ~p"/books")
+
+    assert has_element?(index_live, "#books", open_book.name)
+    refute has_element?(index_live, "#books", closed_book.name)
+
+    assert has_element?(index_live, "#closed-books summary", "Closed books (1)")
+    assert has_element?(index_live, "#closed-books", closed_book.name)
+    refute has_element?(index_live, "#closed-books", open_book.name)
+  end
+
+  test "hides the closed books section if there are none", %{conn: conn, user: user} do
+    book = book_fixture()
+    _member = book_member_fixture(book, user_id: user.id)
+
+    {:ok, index_live, _html} = live(conn, ~p"/books")
+
+    refute has_element?(index_live, "#closed-books")
+  end
 end
