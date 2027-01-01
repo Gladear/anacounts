@@ -10,7 +10,6 @@ defmodule AppWeb.CoreComponents do
   use Phoenix.Component
 
   alias Phoenix.HTML.FormField
-  alias Phoenix.LiveView.JS
 
   # Some components need to pass attributes down to a <.link> component. The attributes
   # of the <.link> component are sometimes out of scope of the `:global` type, but this
@@ -440,49 +439,6 @@ defmodule AppWeb.CoreComponents do
     """
   end
 
-  @doc """
-  Dropdowns are used to display a list of options to the user.
-
-  They only appear when the user clicks on the trigger.
-  """
-  attr :id, :any, required: true
-
-  attr :rest, :global
-
-  slot :trigger,
-    required: true,
-    doc: """
-    The trigger of the dropdown.
-
-    The trigger is required to have some attributes, which are passed through the `:let`
-    attributes.
-
-    ## Example
-
-        <.dropdown id="dropdown">
-          <:trigger :let={attrs}>
-            <.breadcrumb_ellipsis {attrs} />
-          </:trigger>
-          ...
-        </.dropdown>
-    """
-
-  slot :inner_block, required: true
-
-  def dropdown(assigns) do
-    assigns = prepend_class(assigns, "dropdown")
-
-    ~H"""
-    {render_slot(@trigger, %{
-      popovertarget: @id,
-      "phx-mounted": JS.dispatch("dropdown:mounted", to: "##{@id}")
-    })}
-    <div id={@id} popover {@rest}>
-      {render_slot(@inner_block)}
-    </div>
-    """
-  end
-
   ## Icon
 
   @doc """
@@ -574,23 +530,6 @@ defmodule AppWeb.CoreComponents do
     <.link role="listitem" {@rest}>
       {render_slot(@inner_block)}
     </.link>
-    """
-  end
-
-  ## Radio input
-
-  @doc """
-  Radio inputs are used to let the user choose one option from a list of options.
-
-  For usage with Phoenix's forms, consider using the `input/1` component.
-  """
-  attr :rest, :global, include: @input_attrs
-
-  def radio(assigns) do
-    assigns = prepend_class(assigns, "radio")
-
-    ~H"""
-    <input type="radio" {@rest} />
     """
   end
 
