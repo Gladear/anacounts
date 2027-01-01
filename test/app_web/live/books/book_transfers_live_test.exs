@@ -64,6 +64,13 @@ defmodule AppWeb.BookTransfersLiveTest do
   end
 
   describe "List filters" do
+    # The id is used as the key to store the filters in the browser
+    test "are scoped by book", %{conn: conn, book: book} do
+      {:ok, index_live, _html} = live(conn, ~p"/books/#{book}/transfers")
+
+      assert has_element?(index_live, "form#transfers-filters-#{book.id}")
+    end
+
     test "does not list archived members in the created by filter", %{conn: conn, book: book} do
       archived_member =
         book_member_fixture(book,

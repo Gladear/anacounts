@@ -45,7 +45,7 @@ defmodule AppWeb.BookTransfersLive do
       </.card_grid>
 
       <.filters
-        id="transfers-filters"
+        id={"transfers-filters-#{@book.id}"}
         phx-change="filters"
         filters={[
           multi_select(
