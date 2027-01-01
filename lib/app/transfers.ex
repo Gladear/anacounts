@@ -29,32 +29,21 @@ defmodule App.Transfers do
     do: Repo.get_by!(MoneyTransfer, id: id, book_id: book.id)
 
   @doc """
-  Find all money transfers of a book.
-
-  The result may be filtered by passing a options.
+  Find all money transfers of a book, most recent first.
 
   ## Options
 
-  - `:filters` - a map of filters to apply to the query. See the `Filters` section below.
   - `:offset` - the offset of the query
   - `:limit` - the limit of the query
-
-  ## Filters
-
-  - `:sort_by` - the field to sort by, one of :most_recent, :oldest, :last_created or
-    :first_created
-  - `:tenanted_by` - the tenancy of the transfer, one of :anyone, a member id or
-    `{:not, member_id}`
   """
   @spec list_transfers_of_book(Book.t(), Keyword.t()) :: [MoneyTransfer.t()]
   def list_transfers_of_book(%Book{} = book, opts \\ []) do
-    filters = Keyword.get(opts, :filters, %{})
     offset = Keyword.get(opts, :offset, 0)
     limit = Keyword.get(opts, :limit, 25)
 
     book
     |> MoneyTransfer.transfers_of_book_query()
-    |> filter_money_transfers_query(filters)
+    |> order_by([money_transfer: money_transfer], desc: money_transfer.date)
     |> paginate_query(offset, limit)
     |> Repo.all()
   end
@@ -73,68 +62,6 @@ defmodule App.Transfers do
         distinct: true
       )
     )
-  end
-
-  ## Filters
-
-  @filters_default %{
-    tenanted_by: nil,
-    created_by: nil,
-    sort_by: :most_recent
-  }
-  @filters_types %{
-    # Values are `nil`, `member_id` or `{:not, member_id}`
-    tenanted_by: :any,
-    created_by: {:array, :integer},
-    sort_by:
-      Ecto.ParameterizedType.init(Ecto.Enum,
-        values: [:most_recent, :oldest, :last_created, :first_created]
-      )
-  }
-
-  defp filter_money_transfers_query(query, raw_filters) do
-    filters =
-      {@filters_default, @filters_types}
-      |> Ecto.Changeset.cast(raw_filters, Map.keys(@filters_types))
-      |> Ecto.Changeset.apply_changes()
-
-    query
-    |> filter_money_transfers_by_tenancy(filters[:tenanted_by])
-    |> filter_money_transfers_by_creator(filters[:created_by])
-    |> sort_money_transfers_by(filters[:sort_by])
-  end
-
-  defp filter_money_transfers_by_tenancy(query, {:not, member_id}) when is_integer(member_id) do
-    from [money_transfer: money_transfer] in query, where: money_transfer.tenant_id != ^member_id
-  end
-
-  defp filter_money_transfers_by_tenancy(query, member_id) when is_integer(member_id) do
-    from [money_transfer: money_transfer] in query, where: money_transfer.tenant_id == ^member_id
-  end
-
-  defp filter_money_transfers_by_tenancy(query, nil), do: query
-
-  defp filter_money_transfers_by_creator(query, creator_ids) when is_list(creator_ids) do
-    from [money_transfer: money_transfer] in query,
-      where: money_transfer.creator_id in ^creator_ids
-  end
-
-  defp filter_money_transfers_by_creator(query, nil), do: query
-
-  defp sort_money_transfers_by(query, :most_recent) do
-    from [money_transfer: money_transfer] in query, order_by: [desc: money_transfer.date]
-  end
-
-  defp sort_money_transfers_by(query, :oldest) do
-    from [money_transfer: money_transfer] in query, order_by: [asc: money_transfer.date]
-  end
-
-  defp sort_money_transfers_by(query, :last_created) do
-    from [money_transfer: money_transfer] in query, order_by: [desc: money_transfer.inserted_at]
-  end
-
-  defp sort_money_transfers_by(query, :first_created) do
-    from [money_transfer: money_transfer] in query, order_by: [asc: money_transfer.inserted_at]
   end
 
   ## Pagination

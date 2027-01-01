@@ -47,20 +47,13 @@ defmodule App.Books do
   end
 
   @doc """
-  Get all books a specific user belongs to.
-
-  The result may be filtered by passing a map of filters.
-
-  ## Filters
-
-  - `:sort_by` - the field to sort by, one of :alphabetically or :last_created
-  - `:close_state` - the close state of the book, one of :any, :open or :closed
+  Get all books a specific user belongs to, last created first.
   """
-  @spec list_books_of_user(User.t(), map()) :: [Book.t()]
-  def list_books_of_user(%User{} = user, filters \\ %{}) do
+  @spec list_books_of_user(User.t()) :: [Book.t()]
+  def list_books_of_user(%User{} = user) do
     user
     |> books_of_user_query()
-    |> filter_books_query(filters)
+    |> order_by([book: book], desc: book.inserted_at)
     |> Repo.all()
   end
 
@@ -73,51 +66,6 @@ defmodule App.Books do
       on: member.book_id == book.id,
       where: member.user_id == ^user.id
   end
-
-  ## Filters
-
-  @filters_default %{
-    sort_by: :last_created,
-    close_state: []
-  }
-  @filters_types %{
-    sort_by:
-      Ecto.ParameterizedType.init(Ecto.Enum,
-        values: [:last_created, :first_created, :alphabetically]
-      ),
-    close_state: {:array, Ecto.ParameterizedType.init(Ecto.Enum, values: [:open, :closed])}
-  }
-
-  defp filter_books_query(query, raw_filters) do
-    filters =
-      {@filters_default, @filters_types}
-      |> Ecto.Changeset.cast(raw_filters, Map.keys(@filters_types))
-      |> Ecto.Changeset.apply_changes()
-
-    query
-    |> sort_books_by(filters[:sort_by])
-    |> filter_books_by_close_state(filters[:close_state])
-  end
-
-  # `:sort_by`
-  defp sort_books_by(query, :last_created),
-    do: from([book: book] in query, order_by: [desc: book.inserted_at])
-
-  defp sort_books_by(query, :first_created),
-    do: from([book: book] in query, order_by: [asc: book.inserted_at])
-
-  defp sort_books_by(query, :alphabetically),
-    do: from([book: book] in query, order_by: [asc: book.name])
-
-  # filter `:close_state`
-
-  defp filter_books_by_close_state(query, [:open]),
-    do: from([book: book] in query, where: is_nil(book.closed_at))
-
-  defp filter_books_by_close_state(query, [:closed]),
-    do: from([book: book] in query, where: not is_nil(book.closed_at))
-
-  defp filter_books_by_close_state(query, _empty_or_both), do: query
 
   ## Creation
 

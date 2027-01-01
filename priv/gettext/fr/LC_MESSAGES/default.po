@@ -404,11 +404,6 @@ msgid "Reopen book"
 msgstr "Réouvrir le livret"
 
 #, elixir-autogen, elixir-format
-msgctxt "Filters"
-msgid "Reset"
-msgstr "Effacer"
-
-#, elixir-autogen, elixir-format
 msgid "Reset a user's password"
 msgstr "Réinitialiser le mot de passe d'un utilisateur"
 
@@ -483,10 +478,6 @@ msgstr "Certaines informations manquent pour pouvoir équilibrer le livret"
 #, elixir-autogen, elixir-format
 msgid "Someone new"
 msgstr "Quelqu'un d'autre"
-
-#, elixir-autogen, elixir-format
-msgid "Sort by"
-msgstr "Trier"
 
 #, elixir-autogen, elixir-format
 msgid "The link is valid for 1 day."

@@ -90,7 +90,7 @@ defmodule App.BooksTest do
     end
   end
 
-  describe "list_books_of_user/2" do
+  describe "list_books_of_user/1" do
     setup do
       %{user: user_fixture()}
     end
@@ -109,17 +109,6 @@ defmodule App.BooksTest do
              |> Enum.map(& &1.id) == [book1.id, book2.id]
     end
 
-    test "sorts by first created", %{user: user} do
-      book1 = book_fixture(inserted_at: ~N[2020-01-02 00:00:00Z])
-      _member1 = book_member_fixture(book1, user_id: user.id)
-      book2 = book_fixture(inserted_at: ~N[2020-01-01 00:00:00Z])
-      _member2 = book_member_fixture(book2, user_id: user.id)
-
-      assert user
-             |> Books.list_books_of_user(%{sort_by: :first_created})
-             |> Enum.map(& &1.id) == [book2.id, book1.id]
-    end
-
     test "sorts by last created", %{user: user} do
       book1 = book_fixture(inserted_at: ~N[2020-01-02 00:00:00Z])
       _member1 = book_member_fixture(book1, user_id: user.id)
@@ -127,41 +116,8 @@ defmodule App.BooksTest do
       _member2 = book_member_fixture(book2, user_id: user.id)
 
       assert user
-             |> Books.list_books_of_user(%{sort_by: :last_created})
+             |> Books.list_books_of_user()
              |> Enum.map(& &1.id) == [book1.id, book2.id]
-    end
-
-    test "sorts alphabetically", %{user: user} do
-      book1 = book_fixture(name: "Z")
-      _member1 = book_member_fixture(book1, user_id: user.id)
-      book2 = book_fixture(name: "A")
-      _member2 = book_member_fixture(book2, user_id: user.id)
-
-      assert user
-             |> Books.list_books_of_user(%{sort_by: :alphabetically})
-             |> Enum.map(& &1.id) == [book2.id, book1.id]
-    end
-
-    test "filters closed books", %{user: user} do
-      book1 = book_fixture(closed_at: nil)
-      _member1 = book_member_fixture(book1, user_id: user.id)
-      book2 = book_fixture(closed_at: ~N[2020-01-01 00:00:00Z])
-      _member2 = book_member_fixture(book2, user_id: user.id)
-
-      assert user
-             |> Books.list_books_of_user(%{close_state: [:closed]})
-             |> Enum.map(& &1.id) == [book2.id]
-    end
-
-    test "filters open books", %{user: user} do
-      book1 = book_fixture(closed_at: nil)
-      _member1 = book_member_fixture(book1, user_id: user.id)
-      book2 = book_fixture(closed_at: ~N[2020-01-01 00:00:00Z])
-      _member2 = book_member_fixture(book2, user_id: user.id)
-
-      assert user
-             |> Books.list_books_of_user(%{close_state: [:open]})
-             |> Enum.map(& &1.id) == [book1.id]
     end
   end
 

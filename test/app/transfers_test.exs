@@ -29,97 +29,8 @@ defmodule App.TransfersTest do
       transfer2 = money_transfer_fixture(book, date: ~D[2020-06-30], tenant_id: member.id)
 
       assert book
-             |> Transfers.list_transfers_of_book(filters: %{sort_by: :most_recent})
+             |> Transfers.list_transfers_of_book()
              |> Enum.map(& &1.id) == [transfer2.id, transfer1.id]
-    end
-
-    test "sorts by oldest", %{book: book, member: member} do
-      transfer1 = money_transfer_fixture(book, date: ~D[2020-06-29], tenant_id: member.id)
-      transfer2 = money_transfer_fixture(book, date: ~D[2020-06-30], tenant_id: member.id)
-
-      assert book
-             |> Transfers.list_transfers_of_book(filters: %{sort_by: :oldest})
-             |> Enum.map(& &1.id) == [transfer1.id, transfer2.id]
-    end
-
-    test "sorts by last created", %{book: book, member: member} do
-      transfer1 =
-        money_transfer_fixture(book, inserted_at: ~N[2020-06-29 12:00:00], tenant_id: member.id)
-
-      transfer2 =
-        money_transfer_fixture(book, inserted_at: ~N[2020-06-30 12:00:00], tenant_id: member.id)
-
-      assert book
-             |> Transfers.list_transfers_of_book(filters: %{sort_by: :last_created})
-             |> Enum.map(& &1.id) == [transfer2.id, transfer1.id]
-    end
-
-    test "sorts by first created", %{book: book, member: member} do
-      transfer1 =
-        money_transfer_fixture(book, inserted_at: ~N[2020-06-29 12:00:00], tenant_id: member.id)
-
-      transfer2 =
-        money_transfer_fixture(book, inserted_at: ~N[2020-06-30 12:00:00], tenant_id: member.id)
-
-      assert book
-             |> Transfers.list_transfers_of_book(filters: %{sort_by: :first_created})
-             |> Enum.map(& &1.id) == [transfer1.id, transfer2.id]
-    end
-
-    test "filters by tenanted by anyone", %{book: book} do
-      member1 = book_member_fixture(book)
-      transfer1 = money_transfer_fixture(book, tenant_id: member1.id)
-
-      member2 = book_member_fixture(book)
-      transfer2 = money_transfer_fixture(book, tenant_id: member2.id)
-
-      assert book
-             |> Transfers.list_transfers_of_book(filters: %{tenanted_by: nil})
-             |> Enum.map(& &1.id)
-             |> Enum.sort() == [transfer1.id, transfer2.id]
-    end
-
-    test "filters by tenanted by member", %{book: book} do
-      member1 = book_member_fixture(book)
-      transfer1 = money_transfer_fixture(book, tenant_id: member1.id)
-
-      member2 = book_member_fixture(book)
-      _transfer2 = money_transfer_fixture(book, tenant_id: member2.id)
-
-      assert book
-             |> Transfers.list_transfers_of_book(filters: %{tenanted_by: member1.id})
-             |> Enum.map(& &1.id) == [transfer1.id]
-    end
-
-    test "filters by tenanted by not member", %{book: book} do
-      member1 = book_member_fixture(book)
-      _transfer1 = money_transfer_fixture(book, tenant_id: member1.id)
-
-      member2 = book_member_fixture(book)
-      transfer2 = money_transfer_fixture(book, tenant_id: member2.id)
-
-      assert book
-             |> Transfers.list_transfers_of_book(filters: %{tenanted_by: {:not, member1.id}})
-             |> Enum.map(& &1.id) == [transfer2.id]
-    end
-
-    test "filters by creator", %{book: book} do
-      member1 = book_member_fixture(book)
-      member2 = book_member_fixture(book)
-      member3 = book_member_fixture(book)
-
-      transfer1 = money_transfer_fixture(book, tenant_id: member1.id, creator_id: member1.id)
-      transfer2 = money_transfer_fixture(book, tenant_id: member1.id, creator_id: member2.id)
-
-      assert book
-             |> Transfers.list_transfers_of_book(filters: %{created_by: [member1.id]})
-             |> Enum.map(& &1.id) == [transfer1.id]
-
-      assert book
-             |> Transfers.list_transfers_of_book(filters: %{created_by: [member2.id]})
-             |> Enum.map(& &1.id) == [transfer2.id]
-
-      assert Transfers.list_transfers_of_book(book, filters: %{created_by: [member3.id]}) == []
     end
 
     test "paginates results", %{book: book, member: member} do
@@ -139,76 +50,18 @@ defmodule App.TransfersTest do
              |> Enum.map(& &1.id) == [transfer2.id, transfer1.id]
     end
 
-    test "paginated results are filtered and consistent", %{book: book} do
-      member1 = book_member_fixture(book)
-      member2 = book_member_fixture(book)
-
-      transfer1 = money_transfer_fixture(book, tenant_id: member1.id, date: ~D[2020-06-29])
-      _transfer2 = money_transfer_fixture(book, tenant_id: member1.id, date: ~D[2020-06-30])
-      transfer3 = money_transfer_fixture(book, tenant_id: member2.id, date: ~D[2020-06-28])
-
-      assert book
-             |> Transfers.list_transfers_of_book(
-               filters: %{tenanted_by: member2.id},
-               offset: 0,
-               limit: 25
-             )
-             |> Enum.map(& &1.id) == [transfer3.id]
-
-      assert book
-             |> Transfers.list_transfers_of_book(
-               filters: %{tenanted_by: {:not, member2.id}},
-               offset: 1,
-               limit: 25
-             )
-             |> Enum.map(& &1.id) == [transfer1.id]
-    end
-
     test "paginated results are sorted and consistent", %{book: book, member: member} do
-      transfer1 =
-        money_transfer_fixture(book,
-          tenant_id: member.id,
-          date: ~D[2020-06-29],
-          inserted_at: ~N[2020-06-29 12:00:00]
-        )
-
-      transfer2 =
-        money_transfer_fixture(book,
-          tenant_id: member.id,
-          date: ~D[2020-06-30],
-          inserted_at: ~N[2020-06-30 12:00:00]
-        )
-
-      transfer3 =
-        money_transfer_fixture(book,
-          tenant_id: member.id,
-          date: ~D[2020-06-28],
-          inserted_at: ~N[2020-06-28 12:00:00]
-        )
+      transfer1 = money_transfer_fixture(book, tenant_id: member.id, date: ~D[2020-06-29])
+      transfer2 = money_transfer_fixture(book, tenant_id: member.id, date: ~D[2020-06-30])
+      transfer3 = money_transfer_fixture(book, tenant_id: member.id, date: ~D[2020-06-28])
 
       assert book
-             |> Transfers.list_transfers_of_book(
-               filters: %{sort_by: :most_recent},
-               offset: 0,
-               limit: 25
-             )
-             |> Enum.map(& &1.id) == [transfer2.id, transfer1.id, transfer3.id]
+             |> Transfers.list_transfers_of_book(offset: 0, limit: 2)
+             |> Enum.map(& &1.id) == [transfer2.id, transfer1.id]
 
       assert book
-             |> Transfers.list_transfers_of_book(
-               filters: %{sort_by: :oldest},
-               offset: 2,
-               limit: 25
-             )
-             |> Enum.map(& &1.id) == [transfer2.id]
-
-      assert book
-             |> Transfers.list_transfers_of_book(
-               filters: %{sort_by: :last_created},
-               offset: 1,
-               limit: 25
-             )
-             |> Enum.map(& &1.id) == [transfer1.id, transfer3.id]
+             |> Transfers.list_transfers_of_book(offset: 2, limit: 2)
+             |> Enum.map(& &1.id) == [transfer3.id]
     end
   end
 

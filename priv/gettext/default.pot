@@ -403,11 +403,6 @@ msgid "Reopen book"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgctxt "Filters"
-msgid "Reset"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "Reset a user's password"
 msgstr ""
 
@@ -481,10 +476,6 @@ msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "Someone new"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "Sort by"
 msgstr ""
 
 #, elixir-autogen, elixir-format
