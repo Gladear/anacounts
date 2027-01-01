@@ -32,10 +32,6 @@ msgid "Add everyone"
 msgstr "Ajouter tout le monde"
 
 #, elixir-autogen, elixir-format
-msgid "Alphabetically"
-msgstr "Par ordre alphabétique"
-
-#, elixir-autogen, elixir-format
 msgid "Already have an account?"
 msgstr "Vous avez déjà un compte ?"
 
@@ -100,10 +96,6 @@ msgid "Close book"
 msgstr "Fermer le livret"
 
 #, elixir-autogen, elixir-format
-msgid "Closed"
-msgstr "Fermé"
-
-#, elixir-autogen, elixir-format
 msgid "Configuration"
 msgstr "Configuration"
 
@@ -138,10 +130,6 @@ msgstr "Créer manuellement"
 #, elixir-autogen, elixir-format
 msgid "Create reimbursement"
 msgstr "Créer le remboursement"
-
-#, elixir-autogen, elixir-format
-msgid "Created by"
-msgstr "Créé par"
 
 #, elixir-autogen, elixir-format
 msgid "Current password"
@@ -202,10 +190,6 @@ msgstr "Entrez votre adresse email et nous vous donnerons un lien à envoyer à 
 #, elixir-autogen, elixir-format
 msgid "Finish"
 msgstr "Terminer"
-
-#, elixir-autogen, elixir-format
-msgid "First created"
-msgstr "Premier créé"
 
 #, elixir-autogen, elixir-format
 msgid "Fix it"
@@ -292,10 +276,6 @@ msgid "Label"
 msgstr "Nom"
 
 #, elixir-autogen, elixir-format
-msgid "Last created"
-msgstr "Dernier créé"
-
-#, elixir-autogen, elixir-format
 msgid "Latest transfers"
 msgstr "Derniers transferts"
 
@@ -308,10 +288,6 @@ msgid "Manual reimbursement"
 msgstr "Remboursement manuel"
 
 #, elixir-autogen, elixir-format
-msgid "Me"
-msgstr "Moi"
-
-#, elixir-autogen, elixir-format
 msgid "Member"
 msgstr "Membre"
 
@@ -322,10 +298,6 @@ msgstr "Membres"
 #, elixir-autogen, elixir-format
 msgid "Members created manually will appear alongside invited members, but are not linked to a user until someone invited through the invitation link claims them."
 msgstr "Les membres créés manuellement apparaissent avec les membres invités, mais ne sont pas lié à un utilisateur avant qu'un utilisateur invité ne les réclame."
-
-#, elixir-autogen, elixir-format
-msgid "Most recent"
-msgstr "Le plus récent"
 
 #, elixir-autogen, elixir-format
 msgid "My account"
@@ -388,20 +360,8 @@ msgid "Not %{user_name}?"
 msgstr "Vous n'êtes pas %{user_name} ?"
 
 #, elixir-autogen, elixir-format
-msgid "Oldest"
-msgstr "Le plus ancien"
-
-#, elixir-autogen, elixir-format
 msgid "Only the current book will be affected. Nicknames can be changed as many times as you want or need to."
 msgstr "Seul le livret actuel sera affecté. Les pseudos peuvent être changés autant de fois que souhaité ou nécessaire."
-
-#, elixir-autogen, elixir-format
-msgid "Open"
-msgstr "Ouvert"
-
-#, elixir-autogen, elixir-format
-msgid "Others"
-msgstr "Les autres"
 
 #, elixir-autogen, elixir-format
 msgid "Paid by"
@@ -527,14 +487,6 @@ msgstr "Quelqu'un d'autre"
 #, elixir-autogen, elixir-format
 msgid "Sort by"
 msgstr "Trier"
-
-#, elixir-autogen, elixir-format
-msgid "State"
-msgstr "État"
-
-#, elixir-autogen, elixir-format
-msgid "Tenanted by"
-msgstr "Appartenant à"
 
 #, elixir-autogen, elixir-format
 msgid "The link is valid for 1 day."

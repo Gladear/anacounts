@@ -6,7 +6,6 @@ defmodule AppWeb.BookTransfersLive do
 
   use AppWeb, :live_view
 
-  import AppWeb.FiltersComponents
   import AppWeb.TransfersComponents, only: [transfer_details: 1]
   import Ecto.Query
 
@@ -43,35 +42,6 @@ defmodule AppWeb.BookTransfersLive do
           </.card_button>
         </.link>
       </.card_grid>
-
-      <.filters
-        id="transfers-filters"
-        phx-change="filters"
-        filters={[
-          multi_select(
-            name: "tenanted_by",
-            label: gettext("Tenanted by"),
-            options: [
-              me: gettext("Me"),
-              others: gettext("Others")
-            ]
-          ),
-          multi_select(
-            name: "created_by",
-            label: gettext("Created by"),
-            options: @book_members_options
-          ),
-          sort_by(
-            options: [
-              most_recent: gettext("Most recent"),
-              oldest: gettext("Oldest"),
-              last_created: gettext("Last created"),
-              first_created: gettext("First created")
-            ],
-            default: :most_recent
-          )
-        ]}
-      />
 
       <div
         id="transfers"
@@ -127,17 +97,15 @@ defmodule AppWeb.BookTransfersLive do
         page: 1,
         per_page: 25
       )
-      |> assign_book_members_options()
-      |> assign_filters(%{"sort_by" => "most_recent"})
       |> paginate_transfers(1)
 
     {:ok, socket}
   end
 
   defp paginate_transfers(socket, new_page) when new_page >= 1 do
-    %{book: book, filters: filters, per_page: per_page, page: cur_page} = socket.assigns
+    %{book: book, per_page: per_page, page: cur_page} = socket.assigns
 
-    transfers = list_transfers(book, filters, new_page, per_page)
+    transfers = list_transfers(book, new_page, per_page)
     superior_page? = new_page >= cur_page
 
     {transfers, at, limit} =
@@ -159,10 +127,9 @@ defmodule AppWeb.BookTransfersLive do
     end
   end
 
-  defp list_transfers(book, filters, page, per_page) do
+  defp list_transfers(book, page, per_page) do
     book
     |> Transfers.list_transfers_of_book(
-      filters: filters,
       offset: (page - 1) * per_page,
       limit: per_page
     )
@@ -177,16 +144,6 @@ defmodule AppWeb.BookTransfersLive do
   end
 
   @impl Phoenix.LiveView
-  def handle_event("filters", filters, socket) do
-    socket =
-      socket
-      |> assign_filters(filters)
-      |> stream(:transfers, [], reset: true)
-      |> paginate_transfers(1)
-
-    {:noreply, socket}
-  end
-
   def handle_event("next-page", _params, socket) do
     {:noreply, paginate_transfers(socket, socket.assigns.page + 1)}
   end
@@ -213,32 +170,5 @@ defmodule AppWeb.BookTransfersLive do
     socket = stream_delete(socket, :transfers, money_transfer)
 
     {:noreply, socket}
-  end
-
-  defp assign_book_members_options(socket) do
-    book = socket.assigns.book
-
-    book_members_options =
-      book
-      |> BookMember.book_query()
-      |> BookMember.non_archived_query()
-      |> order_by(asc: :nickname)
-      |> select([book_member], {book_member.id, book_member.nickname})
-      |> Repo.all()
-
-    assign(socket, :book_members_options, book_members_options)
-  end
-
-  defp assign_filters(socket, filters) do
-    current_member = socket.assigns.current_member
-
-    filters =
-      Map.update(filters, "tenanted_by", nil, fn
-        ["me"] -> current_member.id
-        ["others"] -> {:not, current_member.id}
-        _nil_or_multiple -> nil
-      end)
-
-    assign(socket, :filters, filters)
   end
 end
